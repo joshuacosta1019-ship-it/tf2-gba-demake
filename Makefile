@@ -1,40 +1,20 @@
-ifeq ($(strip $(DEVKITARM)),)
-$(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>/devkitARM")
-endif
+CC      := arm-none-eabi-gcc
+OBJCOPY := arm-none-eabi-objcopy
 
-include $(DEVKITARM)/gba_rules
+CFLAGS  := -mcpu=arm7tdmi -mtune=arm7tdmi -O2 -Wall
+LDFLAGS := -specs=gba.specs
 
-TARGET    := tf2_demake
-BUILD     := build
-SOURCES   := source
-INCLUDES  := include
+TARGET  := tf2_demake
+SRC     := source/main.c
 
-export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
-export DEPSDIR := $(CURDIR)/$(BUILD)
+all: $(TARGET).gba
 
-CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-OFILES := $(CFILES:.c=.o)
+$(TARGET).elf: $(SRC)
+	$(CC) $(CFLAGS) $(SRC) $(LDFLAGS) -o $@
 
-export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) -I$(CURDIR)/$(BUILD)
-export CFLAGS := -g -Wall -O2 -mthumb -mthumb-interwork
-export LDFLAGS := -specs=gba.specs -mthumb -mthumb-interwork
-
-.PHONY: all clean
-
-all: $(BUILD) $(TARGET).gba
-
-$(TARGET).gba: $(BUILD)/$(TARGET).elf
-	@arm-none-eabi-objcopy -O binary $< $@
-	@gbafix $@
-
-$(BUILD)/$(TARGET).elf: $(OFILES)
-	@arm-none-eabi-gcc $(LDFLAGS) $(addprefix $(BUILD)/,$(OFILES)) -o $@
-
-%.o: %.c
-	@arm-none-eabi-gcc $(CFLAGS) $(INCLUDE) -c $< -o $(BUILD)/$@
-
-$(BUILD):
-	@mkdir -p $(BUILD)
+$(TARGET).gba: $(TARGET).elf
+	$(OBJCOPY) -O binary $< $@
 
 clean:
-	@rm -rf $(BUILD) $(TARGET).gba
+	rm -f $(TARGET).elf $(TARGET).gba
+
