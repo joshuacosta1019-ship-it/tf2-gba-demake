@@ -123,9 +123,9 @@ int main(void) {
         wx = (facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
         wy = py + 6;
 
-        // 3. Dibujar en las nuevas posiciones
+        // 3. Dibujar en las nuevas posiciones (jugador alineado con el arma)
         draw_sprite(wx, wy, WEAPON_W, WEAPON_H, WEAPON_SPR, weapon_flip);
-        draw_sprite(px, py, PLAYER_W, PLAYER_H, PLAYER_SPR, facing == -1);
+        draw_sprite(px, py, PLAYER_W, PLAYER_H, PLAYER_SPR, facing == 1);
 
         if (bullet_active) {
             draw_sprite(bx, by, PROJ_W, PROJ_H, PROJ_SPR, bvx > 0);
