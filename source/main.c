@@ -29,6 +29,18 @@ static void fill_screen(unsigned short color) {
     }
 }
 
+static void fill_rect(int x, int y, int w, int h, unsigned short color) {
+    for (int py = 0; py < h; py++) {
+        int sy = y + py;
+        if (sy < 0 || sy >= SCREEN_H) continue;
+        for (int px = 0; px < w; px++) {
+            int sx = x + px;
+            if (sx < 0 || sx >= SCREEN_W) continue;
+            VRAM[sy * SCREEN_W + sx] = color;
+        }
+    }
+}
+
 static void draw_sprite(int x, int y, int w, int h, const unsigned short *spr, int flip_x) {
     for (int py = 0; py < h; py++) {
         int sy = y + py;
@@ -57,10 +69,27 @@ int main(void) {
     int cooldown = 0;
 
     unsigned short bg_color = RGB15(10, 12, 16);
+    fill_screen(bg_color);
+
+    int weapon_flip = (facing == 1) ? 1 : 0;
+    int wx = (facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
+    int wy = py + 6;
+
+    int prev_px = px, prev_py = py;
+    int prev_wx = wx, prev_wy = wy;
+    int prev_bx = 0, prev_by = 0, prev_bullet_active = 0;
 
     while (1) {
         vsync();
 
+        // 1. Borrar solo las zonas ocupadas en el frame anterior
+        fill_rect(prev_px - 1, prev_py - 1, PLAYER_W + 2, PLAYER_H + 2, bg_color);
+        fill_rect(prev_wx - 1, prev_wy - 1, WEAPON_W + 2, WEAPON_H + 2, bg_color);
+        if (prev_bullet_active) {
+            fill_rect(prev_bx - 1, prev_by - 1, PROJ_W + 2, PROJ_H + 2, bg_color);
+        }
+
+        // 2. Leer entrada y mover
         unsigned short keys = ~REG_KEYINPUT;
 
         if (keys & KEY_LEFT)  { px -= 2; facing = -1; }
@@ -78,7 +107,7 @@ int main(void) {
         if (((keys & KEY_A) || (keys & KEY_B)) && cooldown == 0 && !bullet_active) {
             bullet_active = 1;
             by = py + 6;
-            bx = (facing == 1) ? (px + PLAYER_W) : (px - PROJ_W);
+            bx = (facing == 1) ? (px + PLAYER_W + 2) : (px - PROJ_W - 2);
             bvx = facing * 5;
             cooldown = 12;
         }
@@ -90,15 +119,22 @@ int main(void) {
             }
         }
 
-        fill_screen(bg_color);
+        weapon_flip = (facing == 1) ? 1 : 0;
+        wx = (facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
+        wy = py + 6;
 
-        int wx = (facing == 1) ? (px + 4) : (px + PLAYER_W - 4 - WEAPON_W);
-        int wy = py + 6;
-        draw_sprite(wx, wy, WEAPON_W, WEAPON_H, WEAPON_SPR, facing == -1);
+        // 3. Dibujar en las nuevas posiciones
+        draw_sprite(wx, wy, WEAPON_W, WEAPON_H, WEAPON_SPR, weapon_flip);
         draw_sprite(px, py, PLAYER_W, PLAYER_H, PLAYER_SPR, facing == -1);
 
         if (bullet_active) {
-            draw_sprite(bx, by, PROJ_W, PROJ_H, PROJ_SPR, bvx < 0);
+            draw_sprite(bx, by, PROJ_W, PROJ_H, PROJ_SPR, bvx > 0);
         }
+
+        // 4. Guardar estado actual para el próximo frame
+        prev_px = px; prev_py = py;
+        prev_wx = wx; prev_wy = wy;
+        prev_bx = bx; prev_by = by;
+        prev_bullet_active = bullet_active;
     }
 }
