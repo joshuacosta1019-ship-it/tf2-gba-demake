@@ -80,29 +80,40 @@ int main(void) {
     unsigned short bg_color = RGB15(10, 12, 16);
     fill_screen(bg_color);
 
-    int px = 36, py = 74;
-    int p_facing = 1;
+    // Pyro (Jugador)
+    int px = 40, py = 74;
+    int facing = 1;
     int p_hp = 100;
-    int p_cd = 0;
+    int cooldown = 0;
 
-    int pb_active = 0;
-    int pbx = 0, pby = 0, pbvx = 0;
+    int bullet_active = 0;
+    int bx = 0, by = 0, bvx = 0;
 
-    int cx = 192, cy = 74;
+    // Soldier (CPU) con movimiento libre en X e Y
+    int cx = 185, cy = 74;
     int c_facing = -1;
     int c_hp = 100;
-    int c_cd = 45;
-    int ai_tick = 0;
+    int c_cooldown = 45;
+    int ai_timer = 0;
+    int c_vx = -1, c_vy = 1;
 
     int cb_active = 0;
     int cbx = 0, cby = 0, cbvx = 0;
 
+    int p_weapon_flip = (facing == 1) ? 1 : 0;
+    int wx = (facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
+    int wy = py + 6;
+
+    int c_weapon_flip = (c_facing == -1) ? 1 : 0;
+    int cwx = (c_facing == 1) ? (cx + SOLDIER_W - 2) : (cx - ROCKET_W + 2);
+    int cwy = cy + 3;
+
     int prev_px = px, prev_py = py;
-    int prev_pwx = px + PLAYER_W - 2, prev_pwy = py + 6;
-    int prev_pbx = 0, prev_pby = 0, prev_pb_active = 0;
+    int prev_wx = wx, prev_wy = wy;
+    int prev_bx = 0, prev_by = 0, prev_bullet_active = 0;
 
     int prev_cx = cx, prev_cy = cy;
-    int prev_cwx = cx - ROCKET_W + 2, prev_cwy = cy + 3;
+    int prev_cwx = cwx, prev_cwy = cwy;
     int prev_cbx = 0, prev_cby = 0, prev_cb_active = 0;
 
     draw_hud(p_hp, c_hp, bg_color);
@@ -110,10 +121,11 @@ int main(void) {
     while (1) {
         vsync();
 
+        // 1. Borrar zonas anteriores
         fill_rect(prev_px - 1, prev_py - 1, PLAYER_W + 2, PLAYER_H + 2, bg_color);
-        fill_rect(prev_pwx - 1, prev_pwy - 1, WEAPON_W + 2, WEAPON_H + 2, bg_color);
-        if (prev_pb_active) {
-            fill_rect(prev_pbx - 1, prev_pby - 1, PROJ_W + 2, PROJ_H + 2, bg_color);
+        fill_rect(prev_wx - 1, prev_wy - 1, WEAPON_W + 2, WEAPON_H + 2, bg_color);
+        if (prev_bullet_active) {
+            fill_rect(prev_bx - 1, prev_by - 1, PROJ_W + 2, PROJ_H + 2, bg_color);
         }
 
         fill_rect(prev_cx - 1, prev_cy - 1, SOLDIER_W + 2, SOLDIER_H + 2, bg_color);
@@ -122,56 +134,69 @@ int main(void) {
             fill_rect(prev_cbx - 1, prev_cby - 1, ROCKET_PROJ_W + 2, ROCKET_PROJ_H + 2, bg_color);
         }
 
+        // 2. Movimiento libre del jugador (Pyro)
         unsigned short keys = ~REG_KEYINPUT;
-        if (keys & KEY_LEFT)  { px -= 2; p_facing = -1; }
-        if (keys & KEY_RIGHT) { px += 2; p_facing = 1;  }
+        if (keys & KEY_LEFT)  { px -= 2; facing = -1; }
+        if (keys & KEY_RIGHT) { px += 2; facing = 1;  }
         if (keys & KEY_UP)    { py -= 2; }
         if (keys & KEY_DOWN)  { py += 2; }
 
-        if (px < 4) px = 4;
-        if (px > SCREEN_W / 2 - PLAYER_W) px = SCREEN_W / 2 - PLAYER_W;
-        if (py < 20) py = 20;
-        if (py > SCREEN_H - PLAYER_H - 4) py = SCREEN_H - PLAYER_H - 4;
+        if (px < 0) px = 0;
+        if (px > SCREEN_W - PLAYER_W) px = SCREEN_W - PLAYER_W;
+        if (py < 18) py = 18;
+        if (py > SCREEN_H - PLAYER_H) py = SCREEN_H - PLAYER_H;
 
-        if (p_cd > 0) p_cd--;
-        if (((keys & KEY_A) || (keys & KEY_B)) && p_cd == 0 && !pb_active) {
-            pb_active = 1;
-            pby = py + 6;
-            pbx = (p_facing == 1) ? (px + PLAYER_W + 2) : (px - PROJ_W - 2);
-            pbvx = p_facing * 5;
-            p_cd = 12;
+        if (cooldown > 0) cooldown--;
+        if (((keys & KEY_A) || (keys & KEY_B)) && cooldown == 0 && !bullet_active) {
+            bullet_active = 1;
+            by = py + 6;
+            bx = (facing == 1) ? (px + PLAYER_W + 2) : (px - PROJ_W - 2);
+            bvx = facing * 5;
+            cooldown = 12;
         }
 
-        ai_tick++;
+        // 3. Movimiento libre del CPU (Soldier) por toda la pantalla
+        ai_timer++;
+        if (ai_timer % 45 == 0) {
+            int dx = px - cx;
+            int dy = py - cy;
+
+            // Mantiene una distancia media para flanquear en X y Y
+            if (dx > 75) c_vx = 1;
+            else if (dx < -75) c_vx = -1;
+            else c_vx = ((ai_timer / 45) % 2 == 0) ? 1 : -1;
+
+            if (dy > 14) c_vy = 1;
+            else if (dy < -14) c_vy = -1;
+            else c_vy = ((ai_timer / 90) % 2 == 0) ? -1 : 1;
+        }
+
+        cx += c_vx;
+        cy += c_vy;
+
+        if (cx < 0) { cx = 0; c_vx = 1; }
+        if (cx > SCREEN_W - SOLDIER_W) { cx = SCREEN_W - SOLDIER_W; c_vx = -1; }
+        if (cy < 18) { cy = 18; c_vy = 1; }
+        if (cy > SCREEN_H - SOLDIER_H) { cy = SCREEN_H - SOLDIER_H; c_vy = -1; }
+
         c_facing = (px < cx) ? -1 : 1;
 
-        int target_y = py;
-        if ((ai_tick / 40) % 2 == 1) {
-            target_y = (py < 80) ? 115 : 42;
-        }
-        if (cy < target_y - 1) cy += 1;
-        else if (cy > target_y + 1) cy -= 1;
-
-        if (cx < SCREEN_W / 2 + 12) cx = SCREEN_W / 2 + 12;
-        if (cx > SCREEN_W - SOLDIER_W - 4) cx = SCREEN_W - SOLDIER_W - 4;
-        if (cy < 20) cy = 20;
-        if (cy > SCREEN_H - SOLDIER_H - 4) cy = SCREEN_H - SOLDIER_H - 4;
-
-        if (c_cd > 0) c_cd--;
-        if (c_cd == 0 && !cb_active) {
+        if (c_cooldown > 0) c_cooldown--;
+        if (c_cooldown == 0 && !cb_active) {
             cb_active = 1;
             cby = cy + 4;
             cbx = (c_facing == 1) ? (cx + SOLDIER_W + 2) : (cx - ROCKET_PROJ_W - 2);
             cbvx = c_facing * 3;
-            c_cd = 65;
+            c_cooldown = 60;
         }
 
-        if (pb_active) {
-            pbx += pbvx;
-            if (pbx < -PROJ_W || pbx > SCREEN_W) {
-                pb_active = 0;
-            } else if (rects_overlap(pbx, pby, PROJ_W, PROJ_H, cx, cy, SOLDIER_W, SOLDIER_H)) {
-                pb_active = 0;
+        // 4. Proyectiles y colisiones
+        if (bullet_active) {
+            bx += bvx;
+            if (bx < -PROJ_W || bx > SCREEN_W) {
+                bullet_active = 0;
+            } else if (rects_overlap(bx, by, PROJ_W, PROJ_H, cx, cy, SOLDIER_W, SOLDIER_H)) {
+                bullet_active = 0;
                 c_hp -= 15;
                 if (c_hp < 0) c_hp = 0;
                 draw_hud(p_hp, c_hp, bg_color);
@@ -193,26 +218,28 @@ int main(void) {
         if (p_hp == 0 || c_hp == 0) {
             p_hp = 100;
             c_hp = 100;
-            px = 36; py = 74;
-            cx = 192; cy = 74;
-            pb_active = 0;
+            px = 40; py = 74; facing = 1;
+            cx = 185; cy = 74; c_facing = -1;
+            bullet_active = 0;
             cb_active = 0;
-            c_cd = 45;
+            c_cooldown = 45;
             draw_hud(p_hp, c_hp, bg_color);
         }
 
-        int p_weapon_flip = (p_facing == 1) ? 1 : 0;
-        int pwx = (p_facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
-        int pwy = py + 6;
+        // 5. Orientación y posiciones
+        p_weapon_flip = (facing == 1) ? 1 : 0;
+        wx = (facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
+        wy = py + 6;
 
-        int c_weapon_flip = (c_facing == -1) ? 1 : 0;
-        int cwx = (c_facing == 1) ? (cx + SOLDIER_W - 2) : (cx - ROCKET_W + 2);
-        int cwy = cy + 3;
+        c_weapon_flip = (c_facing == -1) ? 1 : 0;
+        cwx = (c_facing == 1) ? (cx + SOLDIER_W - 2) : (cx - ROCKET_W + 2);
+        cwy = cy + 3;
 
-        draw_sprite(pwx, pwy, WEAPON_W, WEAPON_H, WEAPON_SPR, p_weapon_flip);
-        draw_sprite(px, py, PLAYER_W, PLAYER_H, PLAYER_SPR, p_facing == 1);
-        if (pb_active) {
-            draw_sprite(pbx, pby, PROJ_W, PROJ_H, PROJ_SPR, pbvx > 0);
+        // 6. Dibujar
+        draw_sprite(wx, wy, WEAPON_W, WEAPON_H, WEAPON_SPR, p_weapon_flip);
+        draw_sprite(px, py, PLAYER_W, PLAYER_H, PLAYER_SPR, facing == 1);
+        if (bullet_active) {
+            draw_sprite(bx, by, PROJ_W, PROJ_H, PROJ_SPR, bvx > 0);
         }
 
         draw_sprite(cwx, cwy, ROCKET_W, ROCKET_H, ROCKET_LAUNCHER_SPR, c_weapon_flip);
@@ -221,9 +248,10 @@ int main(void) {
             draw_sprite(cbx, cby, ROCKET_PROJ_W, ROCKET_PROJ_H, ROCKET_PROJ_SPR, cbvx > 0);
         }
 
+        // 7. Guardar estados previos
         prev_px = px; prev_py = py;
-        prev_pwx = pwx; prev_pwy = pwy;
-        prev_pbx = pbx; prev_pby = pby; prev_pb_active = pb_active;
+        prev_wx = wx; prev_wy = wy;
+        prev_bx = bx; prev_by = by; prev_bullet_active = bullet_active;
 
         prev_cx = cx; prev_cy = cy;
         prev_cwx = cwx; prev_cwy = cwy;
