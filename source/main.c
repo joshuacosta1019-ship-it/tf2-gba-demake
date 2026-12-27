@@ -106,7 +106,7 @@ static int rects_overlap(int ax, int ay, int aw, int ah, int bx, int by, int bw,
 int main(void) {
     REG_DISPCNT = MODE3 | BG2_ENABLE;
 
-    unsigned short bg_color = RGB15(10, 12, 16);
+    const unsigned short bg_color = RGB15(10, 12, 16);
     fill_screen(bg_color);
 
     // Pyro (Jugador): 6 hp = 3 corazones (cada hit quita medio corazón)
@@ -129,13 +129,13 @@ int main(void) {
     int cb_active = 0;
     int cbx = 0, cby = 0, cbvx = 0;
 
-    int p_weapon_flip = (facing == 1) ? 1 : 0;
     int wx = (facing == 1) ? (px + PLAYER_W - 1) : (px - WEAPON_W + 1);
     int wy = py + 4;
+    int p_weapon_flip = (facing == 1) ? 1 : 0;
 
-    int c_weapon_flip = (c_facing == -1) ? 1 : 0;
     int cwx = (c_facing == 1) ? (cx + SOLDIER_W - 1) : (cx - ROCKET_W + 1);
     int cwy = cy + 3;
+    int c_weapon_flip = (c_facing == -1) ? 1 : 0;
 
     int prev_px = px, prev_py = py;
     int prev_wx = wx, prev_wy = wy;
@@ -148,17 +148,17 @@ int main(void) {
     while (1) {
         vsync();
 
-        // 1. Borrar zonas anteriores (incluyendo corazones)
-        fill_rect(prev_px - 10, prev_py - 10, PLAYER_W + 20, PLAYER_H + 12, bg_color);
-        fill_rect(prev_wx - 1, prev_wy - 1, WEAPON_W + 2, WEAPON_H + 2, bg_color);
+        // 1. Borrar zonas anteriores (cuerpo, corazones, armas y proyectiles)
+        fill_rect(prev_px - 12, prev_py - 11, PLAYER_W + 24, PLAYER_H + 14, bg_color);
+        fill_rect(prev_wx - 2, prev_wy - 2, WEAPON_W + 4, WEAPON_H + 4, bg_color);
         if (prev_bullet_active) {
-            fill_rect(prev_bx - 1, prev_by - 1, PROJ_W + 2, PROJ_H + 2, bg_color);
+            fill_rect(prev_bx - 2, prev_by - 2, PROJ_W + 4, PROJ_H + 4, bg_color);
         }
 
-        fill_rect(prev_cx - 10, prev_cy - 10, SOLDIER_W + 20, SOLDIER_H + 12, bg_color);
-        fill_rect(prev_cwx - 1, prev_cwy - 1, ROCKET_W + 2, ROCKET_H + 2, bg_color);
+        fill_rect(prev_cx - 12, prev_cy - 11, SOLDIER_W + 24, SOLDIER_H + 14, bg_color);
+        fill_rect(prev_cwx - 2, prev_cwy - 2, ROCKET_W + 4, ROCKET_H + 4, bg_color);
         if (prev_cb_active) {
-            fill_rect(prev_cbx - 1, prev_cby - 1, ROCKET_PROJ_W + 2, ROCKET_PROJ_H + 2, bg_color);
+            fill_rect(prev_cbx - 2, prev_cby - 2, ROCKET_PROJ_W + 4, ROCKET_PROJ_H + 4, bg_color);
         }
 
         // 2. Movimiento libre de Pyro
