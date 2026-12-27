@@ -4,113 +4,152 @@
 #define RGB15(r, g, b) ((unsigned short)(((r) & 31) | (((g) & 31) << 5) | (((b) & 31) << 10)))
 #define SPR_TRANSPARENT 0xFFFF
 
-#define PLAYER_W 9
-#define PLAYER_H 12
-
-#define WEAPON_W 10
-#define WEAPON_H 5
-
-#define PROJ_W 4
-#define PROJ_H 3
+// --- PYRO (6x10) ---
+#define PLAYER_W 6
+#define PLAYER_H 10
 
 #define P_T SPR_TRANSPARENT
-#define P_R RGB15(24, 5, 6)
-#define P_D RGB15(14, 3, 4)
-#define P_B RGB15(4, 4, 5)
-#define P_V RGB15(22, 18, 17)
-#define P_S RGB15(28, 16, 10)
+#define P_B RGB15(3, 3, 4)      // Negro / traje
+#define P_D RGB15(6, 6, 7)      // Gris oscuro
+#define P_R RGB15(24, 3, 4)     // Rojo TF2
+#define P_O RGB15(26, 17, 4)    // Amarillo / dorado
 
 static const unsigned short PLAYER_SPR[PLAYER_W * PLAYER_H] = {
-    P_T, P_R, P_R, P_R, P_R, P_R, P_R, P_T, P_T,
-    P_R, P_R, P_R, P_R, P_R, P_R, P_R, P_R, P_T,
-    P_R, P_B, P_V, P_V, P_V, P_V, P_B, P_R, P_T,
-    P_R, P_B, P_B, P_B, P_B, P_B, P_B, P_R, P_T,
-    P_T, P_R, P_R, P_R, P_R, P_R, P_R, P_T, P_T,
-    P_R, P_R, P_D, P_R, P_R, P_R, P_D, P_R, P_R,
-    P_R, P_R, P_D, P_R, P_R, P_R, P_D, P_R, P_R,
-    P_B, P_B, P_B, P_B, P_B, P_B, P_B, P_B, P_B,
-    P_R, P_S, P_R, P_R, P_R, P_R, P_R, P_S, P_R,
-    P_T, P_S, P_S, P_T, P_T, P_S, P_S, P_T, P_T,
-    P_T, P_B, P_B, P_T, P_T, P_B, P_B, P_T, P_T,
-    P_T, P_B, P_B, P_T, P_T, P_B, P_B, P_T, P_T,
+    P_T, P_B, P_B, P_B, P_B, P_T,
+    P_B, P_B, P_B, P_B, P_B, P_B,
+    P_D, P_B, P_B, P_D, P_B, P_B,
+    P_B, P_D, P_B, P_D, P_B, P_B,
+    P_B, P_R, P_R, P_B, P_D, P_R,
+    P_B, P_R, P_D, P_D, P_R, P_O,
+    P_B, P_D, P_B, P_B, P_B, P_B,
+    P_R, P_R, P_R, P_R, P_B, P_R,
+    P_B, P_B, P_T, P_T, P_B, P_B,
+    P_B, P_B, P_T, P_T, P_B, P_B,
 };
+
+// --- LANZALLAMAS DE PYRO (13x4) ---
+#define WEAPON_W 13
+#define WEAPON_H 4
+
+#define W_T SPR_TRANSPARENT
+#define W_B RGB15(4, 4, 4)      // Negro / cañón
+#define W_M RGB15(14, 4, 4)     // Marrón rojizo
+#define W_W RGB15(30, 30, 27)   // Blanco / brillo
 
 static const unsigned short WEAPON_SPR[WEAPON_W * WEAPON_H] = {
-    P_T, P_T, P_T, P_T, P_T, P_T, P_T, P_T, P_T, P_T,
-    P_D, P_D, P_B, P_B, P_B, P_B, P_B, P_B, P_T, P_T,
-    P_D, P_D, P_S, P_S, P_S, P_S, P_S, P_B, P_B, P_B,
-    P_T, P_T, P_B, P_B, P_T, P_T, P_T, P_T, P_T, P_T,
-    P_T, P_T, P_T, P_T, P_T, P_T, P_T, P_T, P_T, P_T,
+    W_T, W_T, W_B, W_B, W_T, W_T, W_T, W_T, W_T, W_T, W_T, W_T, W_T,
+    W_B, W_B, W_B, W_B, W_B, W_B, W_B, W_B, W_B, W_B, W_M, W_M, W_B,
+    W_T, W_B, W_B, W_T, W_B, W_T, W_W, W_W, W_W, W_T, W_M, W_T, W_B,
+    W_T, W_T, W_T, W_T, W_T, W_T, W_T, W_T, W_T, W_T, W_B, W_B, W_T,
 };
+
+// --- PROYECTIL / FLAMA DE PYRO (8x4) ---
+#define PROJ_W 8
+#define PROJ_H 4
+
+#define F_T SPR_TRANSPARENT
+#define F_Y RGB15(31, 30, 4)    // Amarillo
+#define F_O RGB15(28, 16, 3)    // Naranja
+#define F_B RGB15(20, 12, 5)    // Café claro
 
 static const unsigned short PROJ_SPR[PROJ_W * PROJ_H] = {
-    P_T, P_S, P_R, P_T,
-    P_S, P_V, P_S, P_R,
-    P_T, P_S, P_R, P_T,
+    F_Y, F_T, F_T, F_T, F_T, F_T, F_T, F_T,
+    F_O, F_O, F_B, F_T, F_T, F_T, F_T, F_T,
+    F_T, F_Y, F_O, F_B, F_B, F_Y, F_T, F_T,
+    F_T, F_T, F_T, F_O, F_O, F_O, F_O, F_O,
 };
 
-#undef P_T
-#undef P_R
-#undef P_D
-#undef P_B
-#undef P_V
-#undef P_S
+// --- SOLDIER (7x10) con 2 píxeles oscuros en la barba ---
+#define SOLDIER_W 7
+#define SOLDIER_H 10
 
-#define SOLDIER_W 9
-#define SOLDIER_H 12
+#define S_T SPR_TRANSPARENT
+#define S_H RGB15(10, 9, 7)     // Casco / botas oscuras
+#define S_P RGB15(30, 19, 20)   // Piel / cara
+#define S_K RGB15(19, 11, 10)   // Piel oscura (barba)
+#define S_R RGB15(24, 5, 6)     // Chaquetón rojo
+#define S_B RGB15(3, 3, 4)      // Cinturón / sombras
+#define S_D RGB15(18, 13, 7)    // Correa / detalle dorado
 
-#define ROCKET_W 11
-#define ROCKET_H 6
+static const unsigned short SOLDIER_SPR[SOLDIER_W * SOLDIER_H] = {
+    S_T, S_H, S_H, S_H, S_H, S_H, S_T,
+    S_H, S_H, S_H, S_H, S_H, S_H, S_H,
+    S_H, S_P, S_K, S_P, S_K, S_P, S_H,
+    S_R, S_R, S_B, S_P, S_R, S_R, S_D,
+    S_R, S_R, S_R, S_D, S_R, S_R, S_R,
+    S_B, S_B, S_B, S_B, S_B, S_B, S_B,
+    S_R, S_R, S_R, S_R, S_R, S_R, S_R,
+    S_T, S_H, S_H, S_T, S_H, S_H, S_T,
+    S_T, S_H, S_H, S_T, S_H, S_H, S_T,
+    S_T, S_H, S_H, S_T, S_H, S_H, S_T,
+};
 
+// --- LANZACOHETES DE SOLDIER (7x5) ---
+#define ROCKET_W 7
+#define ROCKET_H 5
+
+#define L_T SPR_TRANSPARENT
+#define L_G RGB15(10, 13, 8)    // Verde oliva
+#define L_C RGB15(11, 11, 11)   // Gris oscuro
+#define L_B RGB15(3, 3, 4)      // Negro
+#define L_D RGB15(21, 15, 6)    // Marrón dorado
+
+static const unsigned short ROCKET_LAUNCHER_SPR[ROCKET_W * ROCKET_H] = {
+    L_T, L_G, L_G, L_G, L_T, L_T, L_T,
+    L_T, L_T, L_T, L_T, L_T, L_T, L_C,
+    L_C, L_C, L_C, L_D, L_B, L_C, L_C,
+    L_T, L_C, L_T, L_D, L_T, L_T, L_C,
+    L_T, L_D, L_T, L_D, L_T, L_T, L_T,
+};
+
+// --- COHETE DE SOLDIER (5x3) ---
 #define ROCKET_PROJ_W 5
 #define ROCKET_PROJ_H 3
 
-#define S_T SPR_TRANSPARENT
-#define S_H RGB15(10, 9, 7)
-#define S_P RGB15(30, 19, 20)
-#define S_R RGB15(24, 5, 6)
-#define S_B RGB15(3, 3, 4)
-#define S_D RGB15(18, 13, 7)
-#define S_G RGB15(12, 12, 13)
-#define S_W RGB15(30, 30, 29)
-
-static const unsigned short SOLDIER_SPR[SOLDIER_W * SOLDIER_H] = {
-    S_T, S_H, S_H, S_H, S_H, S_H, S_H, S_T, S_T,
-    S_H, S_H, S_H, S_H, S_H, S_H, S_H, S_H, S_T,
-    S_H, S_H, S_H, S_H, S_H, S_H, S_H, S_H, S_T,
-    S_H, S_H, S_H, S_H, S_H, S_H, S_H, S_H, S_T,
-    S_P, S_P, S_P, S_P, S_P, S_P, S_P, S_P, S_P,
-    S_R, S_R, S_B, S_W, S_W, S_R, S_R, S_D, S_D,
-    S_R, S_R, S_R, S_D, S_D, S_R, S_R, S_R, S_R,
-    S_B, S_B, S_B, S_B, S_B, S_B, S_B, S_B, S_B,
-    S_R, S_D, S_R, S_R, S_R, S_R, S_R, S_D, S_R,
-    S_T, S_D, S_D, S_T, S_T, S_D, S_D, S_T, S_T,
-    S_T, S_H, S_H, S_T, S_T, S_H, S_H, S_T, S_T,
-    S_T, S_H, S_H, S_T, S_T, S_H, S_H, S_T, S_T,
-};
-
-static const unsigned short ROCKET_LAUNCHER_SPR[ROCKET_W * ROCKET_H] = {
-    S_T, S_W, S_T, S_T, S_T, S_T, S_T, S_T, S_T, S_T, S_T,
-    S_T, S_T, S_H, S_H, S_H, S_H, S_T, S_T, S_T, S_T, S_T,
-    S_T, S_T, S_T, S_T, S_T, S_T, S_T, S_T, S_T, S_T, S_T,
-    S_T, S_G, S_G, S_G, S_D, S_D, S_D, S_H, S_G, S_G, S_T,
-    S_T, S_T, S_D, S_D, S_T, S_T, S_D, S_D, S_T, S_T, S_T,
-    S_T, S_T, S_D, S_D, S_T, S_T, S_D, S_D, S_T, S_T, S_T,
-};
+#define R_T SPR_TRANSPARENT
+#define R_W RGB15(30, 30, 29)
+#define R_R RGB15(24, 5, 6)
+#define R_G RGB15(12, 12, 13)
 
 static const unsigned short ROCKET_PROJ_SPR[ROCKET_PROJ_W * ROCKET_PROJ_H] = {
-    S_T, S_W, S_R, S_G, S_G,
-    S_W, S_R, S_R, S_G, S_W,
-    S_T, S_W, S_R, S_G, S_G,
+    R_T, R_W, R_R, R_G, R_G,
+    R_W, R_R, R_R, R_G, R_W,
+    R_T, R_W, R_R, R_G, R_G,
 };
+
+#undef P_T
+#undef P_B
+#undef P_D
+#undef P_R
+#undef P_O
+
+#undef W_T
+#undef W_B
+#undef W_M
+#undef W_W
+
+#undef F_T
+#undef F_Y
+#undef F_O
+#undef F_B
 
 #undef S_T
 #undef S_H
 #undef S_P
+#undef S_K
 #undef S_R
 #undef S_B
 #undef S_D
-#undef S_G
-#undef S_W
+
+#undef L_T
+#undef L_G
+#undef L_C
+#undef L_B
+#undef L_D
+
+#undef R_T
+#undef R_W
+#undef R_R
+#undef R_G
 
 #endif
