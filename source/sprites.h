@@ -58,8 +58,7 @@ static const unsigned short PROJ_SPR[PROJ_W * PROJ_H] = {
     F_T, F_Y, F_O, F_B, F_B, F_Y, F_T, F_T,
     F_T, F_T, F_T, F_O, F_O, F_O, F_O, F_O,
 };
-
-// --- SOLDIER (7x10) con 2 píxeles oscuros en la barba ---
+// --- SOLDIER (7x10) con 2 píxeles oscuros en la barba y pies más anchos ---
 #define SOLDIER_W 7
 #define SOLDIER_H 10
 
@@ -79,9 +78,9 @@ static const unsigned short SOLDIER_SPR[SOLDIER_W * SOLDIER_H] = {
     S_R, S_R, S_R, S_D, S_R, S_R, S_R,
     S_B, S_B, S_B, S_B, S_B, S_B, S_B,
     S_R, S_R, S_R, S_R, S_R, S_R, S_R,
-    S_T, S_H, S_H, S_T, S_H, S_H, S_T,
-    S_T, S_H, S_H, S_T, S_H, S_H, S_T,
-    S_T, S_H, S_H, S_T, S_H, S_H, S_T,
+    S_H, S_H, S_H, S_T, S_H, S_H, S_H,
+    S_H, S_H, S_H, S_T, S_H, S_H, S_H,
+    S_H, S_H, S_H, S_T, S_H, S_H, S_H,
 };
 
 // --- LANZACOHETES DE SOLDIER (7x5) ---
@@ -102,36 +101,21 @@ static const unsigned short ROCKET_LAUNCHER_SPR[ROCKET_W * ROCKET_H] = {
     L_T, L_D, L_T, L_D, L_T, L_T, L_T,
 };
 
-// --- COHETE DE SOLDIER (5x3) ---
-#define ROCKET_PROJ_W 5
+// --- COHETE DE SOLDIER (6x3) estilo lanzacohetes ---
+#define ROCKET_PROJ_W 6
 #define ROCKET_PROJ_H 3
 
 #define R_T SPR_TRANSPARENT
-#define R_W RGB15(30, 30, 29)
-#define R_R RGB15(24, 5, 6)
-#define R_G RGB15(12, 12, 13)
+#define R_G RGB15(10, 13, 8)    // Cuerpo verde oliva
+#define R_C RGB15(14, 14, 15)   // Punta gris metálico
+#define R_Y RGB15(31, 26, 4)    // Fuego amarillo
+#define R_O RGB15(28, 12, 2)    // Fuego naranja
 
 static const unsigned short ROCKET_PROJ_SPR[ROCKET_PROJ_W * ROCKET_PROJ_H] = {
-    R_T, R_W, R_R, R_G, R_G,
-    R_W, R_R, R_R, R_G, R_W,
-    R_T, R_W, R_R, R_G, R_G,
+    R_T, R_T, R_G, R_G, R_C, R_T,
+    R_Y, R_O, R_G, R_G, R_C, R_C,
+    R_T, R_T, R_G, R_G, R_C, R_T,
 };
-
-#undef P_T
-#undef P_B
-#undef P_D
-#undef P_R
-#undef P_O
-
-#undef W_T
-#undef W_B
-#undef W_M
-#undef W_W
-
-#undef F_T
-#undef F_Y
-#undef F_O
-#undef F_B
 
 #undef S_T
 #undef S_H
@@ -148,8 +132,8 @@ static const unsigned short ROCKET_PROJ_SPR[ROCKET_PROJ_W * ROCKET_PROJ_H] = {
 #undef L_D
 
 #undef R_T
-#undef R_W
-#undef R_R
 #undef R_G
-
+#undef R_C
+#undef R_Y
+#undef R_O
 #endif
