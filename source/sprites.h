@@ -60,15 +60,7 @@ static const unsigned short PROJ_SPR[PROJ_W * PROJ_H] = {
 };
 // --- SOLDIER (7x10) con 2 píxeles oscuros en la barba y pies más anchos ---
 #define SOLDIER_W 7
-#define SOLDIER_H 10
-
-#define S_T SPR_TRANSPARENT
-#define S_H RGB15(10, 9, 7)     // Casco / botas oscuras
-#define S_P RGB15(30, 19, 20)   // Piel / cara
-#define S_K RGB15(19, 11, 10)   // Piel oscura (barba)
-#define S_R RGB15(24, 5, 6)     // Chaquetón rojo
-#define S_B RGB15(3, 3, 4)      // Cinturón / sombras
-#define S_D RGB15(18, 13, 7)    // Correa / detalle dorado
+#define SOLDIER_H 13
 
 static const unsigned short SOLDIER_SPR[SOLDIER_W * SOLDIER_H] = {
     S_T, S_H, S_H, S_H, S_H, S_H, S_T,
@@ -78,10 +70,15 @@ static const unsigned short SOLDIER_SPR[SOLDIER_W * SOLDIER_H] = {
     S_R, S_R, S_R, S_D, S_R, S_R, S_R,
     S_B, S_B, S_B, S_B, S_B, S_B, S_B,
     S_R, S_R, S_R, S_R, S_R, S_R, S_R,
+    S_R, S_R, S_R, S_R, S_R, S_R, S_R,
+    S_H, S_H, S_H, S_T, S_H, S_H, S_H,
+    S_H, S_H, S_H, S_T, S_H, S_H, S_H,
     S_H, S_H, S_H, S_T, S_H, S_H, S_H,
     S_H, S_H, S_H, S_T, S_H, S_H, S_H,
     S_H, S_H, S_H, S_T, S_H, S_H, S_H,
 };
+
+
 
 // --- LANZACOHETES DE SOLDIER (7x5) ---
 #define ROCKET_W 7
