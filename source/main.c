@@ -18,7 +18,7 @@
 #define KEY_UP    (1 << 6)
 #define KEY_DOWN  (1 << 7)
 
-#define C_T 0xFFFF
+#define C_T SPR_TRANSPARENT
 #define C_R RGB15(28, 3, 4)
 #define C_D RGB15(6, 2, 2)
 
@@ -85,10 +85,10 @@ static void draw_sprite(int x, int y, int w, int h, const unsigned short *spr, i
     }
 }
 
-static void draw_hearts(int x, int y, int hp) {
+static void draw_hearts(int center_x, int head_y, int hp) {
     for (int i = 0; i < 3; i++) {
-        int hx = x + (i * 6) - 8;
-        int hy = y - 8;
+        int hx = center_x + (i * 6) - 8;
+        int hy = head_y - 8;
         if (hp >= (i + 1) * 2) {
             draw_sprite(hx, hy, 5, 5, HEART_FULL, 0);
         } else if (hp == (i * 2) + 1) {
@@ -109,6 +109,7 @@ int main(void) {
     unsigned short bg_color = RGB15(10, 12, 16);
     fill_screen(bg_color);
 
+    // Pyro (Jugador): 6 hp = 3 corazones (cada hit quita medio corazón)
     int px = 40, py = 74;
     int facing = 1;
     int p_hp = 6;
@@ -117,6 +118,7 @@ int main(void) {
     int bullet_active = 0;
     int bx = 0, by = 0, bvx = 0;
 
+    // Soldier (CPU): 6 hp = 3 corazones
     int cx = 185, cy = 74;
     int c_facing = -1;
     int c_hp = 6;
@@ -128,11 +130,11 @@ int main(void) {
     int cbx = 0, cby = 0, cbvx = 0;
 
     int p_weapon_flip = (facing == 1) ? 1 : 0;
-    int wx = (facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
-    int wy = py + 6;
+    int wx = (facing == 1) ? (px + PLAYER_W - 1) : (px - WEAPON_W + 1);
+    int wy = py + 4;
 
     int c_weapon_flip = (c_facing == -1) ? 1 : 0;
-    int cwx = (c_facing == 1) ? (cx + SOLDIER_W - 2) : (cx - ROCKET_W + 2);
+    int cwx = (c_facing == 1) ? (cx + SOLDIER_W - 1) : (cx - ROCKET_W + 1);
     int cwy = cy + 3;
 
     int prev_px = px, prev_py = py;
@@ -146,6 +148,7 @@ int main(void) {
     while (1) {
         vsync();
 
+        // 1. Borrar zonas anteriores (incluyendo corazones)
         fill_rect(prev_px - 10, prev_py - 10, PLAYER_W + 20, PLAYER_H + 12, bg_color);
         fill_rect(prev_wx - 1, prev_wy - 1, WEAPON_W + 2, WEAPON_H + 2, bg_color);
         if (prev_bullet_active) {
@@ -158,6 +161,7 @@ int main(void) {
             fill_rect(prev_cbx - 1, prev_cby - 1, ROCKET_PROJ_W + 2, ROCKET_PROJ_H + 2, bg_color);
         }
 
+        // 2. Movimiento libre de Pyro
         unsigned short keys = ~REG_KEYINPUT;
         if (keys & KEY_LEFT)  { px -= 2; facing = -1; }
         if (keys & KEY_RIGHT) { px += 2; facing = 1;  }
@@ -172,12 +176,13 @@ int main(void) {
         if (cooldown > 0) cooldown--;
         if (((keys & KEY_A) || (keys & KEY_B)) && cooldown == 0 && !bullet_active) {
             bullet_active = 1;
-            by = py + 6;
+            by = py + 4;
             bx = (facing == 1) ? (px + PLAYER_W + 2) : (px - PROJ_W - 2);
             bvx = facing * 5;
             cooldown = 14;
         }
 
+        // 3. Movimiento libre de Soldier (CPU) en X e Y
         ai_timer++;
         if (ai_timer % 35 == 0) {
             int dx = px - cx;
@@ -211,6 +216,7 @@ int main(void) {
             c_cooldown = 55;
         }
 
+        // 4. Colisiones (cada golpe quita 1 de 6 = medio corazón)
         if (bullet_active) {
             bx += bvx;
             if (bx < -PROJ_W || bx > SCREEN_W) {
@@ -231,6 +237,7 @@ int main(void) {
             }
         }
 
+        // 5. Reinicio al morir
         if (p_hp == 0 || c_hp == 0) {
             p_hp = 6;
             c_hp = 6;
@@ -242,13 +249,14 @@ int main(void) {
         }
 
         p_weapon_flip = (facing == 1) ? 1 : 0;
-        wx = (facing == 1) ? (px + PLAYER_W - 2) : (px - WEAPON_W + 2);
-        wy = py + 6;
+        wx = (facing == 1) ? (px + PLAYER_W - 1) : (px - WEAPON_W + 1);
+        wy = py + 4;
 
         c_weapon_flip = (c_facing == -1) ? 1 : 0;
-        cwx = (c_facing == 1) ? (cx + SOLDIER_W - 2) : (cx - ROCKET_W + 2);
+        cwx = (c_facing == 1) ? (cx + SOLDIER_W - 1) : (cx - ROCKET_W + 1);
         cwy = cy + 3;
 
+        // 6. Dibujar todo
         draw_sprite(wx, wy, WEAPON_W, WEAPON_H, WEAPON_SPR, p_weapon_flip);
         draw_sprite(px, py, PLAYER_W, PLAYER_H, PLAYER_SPR, facing == 1);
         if (bullet_active) {
