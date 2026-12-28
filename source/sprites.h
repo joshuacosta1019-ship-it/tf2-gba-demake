@@ -84,6 +84,9 @@ static const unsigned short PROJ_SPR[PROJ_W * PROJ_H] = {
 #define S_D RGB15(18, 13, 7)
 #endif
 
+#define SOLDIER_W 7
+#define SOLDIER_H 13
+
 static const unsigned short SOLDIER_SPR[SOLDIER_W * SOLDIER_H] = {
     S_T, S_H, S_H, S_H, S_H, S_H, S_T,
     S_H, S_H, S_H, S_H, S_H, S_H, S_H,
