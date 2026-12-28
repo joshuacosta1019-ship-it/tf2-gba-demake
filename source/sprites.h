@@ -58,9 +58,31 @@ static const unsigned short PROJ_SPR[PROJ_W * PROJ_H] = {
     F_T, F_Y, F_O, F_B, F_B, F_Y, F_T, F_T,
     F_T, F_T, F_T, F_O, F_O, F_O, F_O, F_O,
 };
-// --- SOLDIER (7x10) con 2 píxeles oscuros en la barba y pies más anchos ---
+// --- SOLDIER (7x13) ---
 #define SOLDIER_W 7
 #define SOLDIER_H 13
+
+#ifndef S_T
+#define S_T SPR_TRANSPARENT
+#endif
+#ifndef S_H
+#define S_H RGB15(10, 9, 7)
+#endif
+#ifndef S_P
+#define S_P RGB15(30, 19, 20)
+#endif
+#ifndef S_K
+#define S_K RGB15(19, 11, 10)
+#endif
+#ifndef S_R
+#define S_R RGB15(24, 5, 6)
+#endif
+#ifndef S_B
+#define S_B RGB15(3, 3, 4)
+#endif
+#ifndef S_D
+#define S_D RGB15(18, 13, 7)
+#endif
 
 static const unsigned short SOLDIER_SPR[SOLDIER_W * SOLDIER_H] = {
     S_T, S_H, S_H, S_H, S_H, S_H, S_T,
