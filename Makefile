@@ -5,7 +5,7 @@ CFLAGS  := -mcpu=arm7tdmi -mtune=arm7tdmi -O2 -Wall
 LDFLAGS := -specs=gba.specs
 
 TARGET  := tf2_demake
-SRC     := source/main.c
+SRC := source/main.c source/menu_bgs.c 
 
 all: $(TARGET).gba
 
