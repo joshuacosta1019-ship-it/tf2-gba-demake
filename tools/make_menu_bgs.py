@@ -20,10 +20,9 @@ def main() -> None:
     any_converted = False
 
     for symbol, path in ASSETS:
-        if not path.exists():
-            print(f"Aviso: no se encontró {path}, se deja {symbol} en 0.")
-            lines.append(f"const unsigned short {symbol}[MENU_BG_PIXELS] = {{ 0 }};\n")
-            continue
+               if not path.exists():
+            raise FileNotFoundError(f"Falta el asset requerido: {path}")
+ 
 
         any_converted = True
         img = Image.open(path).convert("RGB")
